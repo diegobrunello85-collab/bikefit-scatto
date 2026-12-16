@@ -40,7 +40,7 @@ button.on{background:#fff;color:#000}
 
 <div id="start">
   <h2>Scatto guidato</h2>
-  <p>Telefono appoggiato ad altezza anca, a circa 3 m. Corpo intero dentro le due linee orizzontali. La foto parte quando il pallino è nel verde o nel giallo; nel rosso non scatta.</p>
+  <p>Telefono appoggiato ad altezza anca, a circa 3 m. Corpo intero dentro le due linee bianche, anca sulla linea azzurra al centro. La foto parte quando il pallino è nel verde o nel giallo; nel rosso non scatta.</p>
   <button id="ok" style="background:#e8ff3a;color:#000;border:0">Apri la fotocamera</button>
   <p id="err"></p>
 </div>
@@ -127,6 +127,15 @@ function drawGuides(W,H,ok){
     ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='600 14px system-ui';ctx.textAlign='left';
     ctx.fillText('testa sotto questa linea',12,top-8);
     ctx.fillText('piedi sopra questa linea',12,bot+20);
+    // linea anca: al centro verticale dell'immagine = asse ottico. Con telefono in bolla,
+    // l'anca cade qui solo se la fotocamera è davvero ad altezza anca.
+    const hy=H/2,band=H*.02;
+    ctx.fillStyle='rgba(0,230,255,.18)';ctx.fillRect(0,hy-band,W,band*2);
+    ctx.strokeStyle='rgba(0,230,255,.95)';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(0,hy);ctx.lineTo(W,hy);ctx.stroke();
+    ctx.fillStyle='rgba(0,230,255,1)';ctx.font='700 14px system-ui';ctx.textAlign='left';
+    ctx.fillText('ANCA (osso sporgente del fianco) su questa linea',12,hy-band-8);
+    ctx.fillText('sopra → alza il telefono · sotto → abbassalo',12,hy+band+18);
   }
   // livella a bolla
   const R=72,cx=W-R-16,cy=H*.18+R,s=R/SCALE;
