@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Taglia Bici – Sessione foto di prova</title>
+<style>
+:root{--blu:#0077b6;--ink:#0d1726;--mut:#5a6677;--line:#d9e0e8;--ok:#13794a;--warn:#946200;--bad:#b3261e}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:#fff;color:var(--ink);font:17px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:460px;margin:0 auto;padding:18px 18px 60px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;font-weight:800;letter-spacing:.08em}
+header b{color:var(--blu)}
+h1{font-size:29px;line-height:1.1;margin-bottom:8px;letter-spacing:-.01em}
+h2{font-size:19px;margin:26px 0 8px}
+p.s,small{color:var(--mut);font-size:15px}
+button,.file{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:8px 16px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:700 16px system-ui;margin-top:10px;cursor:pointer;text-align:center}
+button.p{background:var(--blu);border-color:var(--blu);color:#fff}
+button:disabled{opacity:.4}
+button.mini{width:auto;min-height:44px;margin:0;font-size:14px}
+button.del{color:var(--bad)}
+:focus-visible{outline:3px solid #7cc7ee;outline-offset:2px}
+label.f{display:block;margin-top:14px;font-weight:650}
+input[type=number],select,textarea{width:100%;min-height:50px;margin-top:5px;padding:10px 12px;border:1.5px solid #8c98a8;border-radius:12px;font:inherit;background:#fff;color:inherit}
+label.c{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1.5px solid var(--line);border-radius:14px;margin-top:10px}
+label.c input{width:24px;height:24px;flex:none}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{justify-content:space-between}
+.tag{font-size:14px;font-weight:700}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+fieldset{border:0;padding:0;margin-top:18px}legend{font-weight:650;margin-bottom:6px;padding:0}
+.seg{display:flex;gap:6px}
+.seg label{flex:1;position:relative}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:48px;border:1.5px solid var(--line);border-radius:12px;font-weight:700}
+.seg input:checked+span{background:var(--blu);border-color:var(--blu);color:#fff}
+.seg input:focus-visible+span{outline:3px solid #7cc7ee}
+#cv{width:100%;max-height:62vh;object-fit:contain;background:#eef2f6;border-radius:14px;display:block;margin-top:10px}
+ul.ck{list-style:none;padding:0;margin-top:10px}ul.ck li{padding:8px 0;border-bottom:1px solid var(--line);font-size:16px}
+.big{font-size:42px;font-weight:800;line-height:1.1}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}td,th{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}td:nth-child(n+2),th:nth-child(n+2){text-align:right}
+.err{color:var(--bad);font-weight:650;margin-top:10px}
+.err:empty{display:none}
+/* fotocamera */
+#cam{position:fixed;inset:0;background:#000;color:#fff;z-index:5;overflow:hidden}
+#v,#o{position:absolute;inset:0;width:100%;height:100%}#v{object-fit:cover}#o{pointer-events:none}
+#msg{position:absolute;left:0;right:0;top:42%;text-align:center;font:800 64px system-ui;text-shadow:0 2px 12px #000;pointer-events:none}
+#inf{position:absolute;left:0;right:0;bottom:calc(88px + env(safe-area-inset-bottom));text-align:center;font:700 16px system-ui;text-shadow:0 1px 6px #000;pointer-events:none}
+.bot{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:12px 12px calc(14px + env(safe-area-inset-bottom));background:#0009}
+.bot button{margin:0;background:#0008;color:#fff;border-color:#fff8;font-size:15px;padding:6px}
+.bot button.p{background:#e8ff3a;color:#000;border-color:#e8ff3a}
+</style>
+</head>
+<body>
+<main>
+<header><span>TAGLIA <b>BICI</b></span><button class="mini" id="toHome" hidden>Sessioni</button></header>
+
+<section id="s-home">
+  <h1>Sessione foto di prova</h1>
+  <p class="s">Test della misura da foto. Foto e dati restano su questo telefono: niente viene inviato. Le foto si cancellano dopo 30 giorni, alla prima riapertura della pagina.</p>
+  <button class="p" id="new">Nuova sessione</button>
+  <h2>Sessioni</h2>
+  <div id="list"></div>
+  <button id="csv" hidden>Esporta solo numeri (CSV)</button>
+  <p class="err" id="homeErr" role="alert"></p>
+</section>
+
+<section id="s-cons" hidden>
+  <h1>Partecipante <span id="code"></span></h1>
+  <p class="s">Niente nome: annota altrove, se serve, a chi corrisponde il codice.</p>
+  <label class="c"><input type="checkbox" id="c1"><span>Ha 18 anni o più</span></label>
+  <label class="c"><input type="checkbox" id="c2"><span>Ha firmato la liberatoria: foto usate solo per il test e cancellate entro 30 giorni</span></label>
+  <button class="p" id="consOk" disabled>Avanti</button>
+</section>
+
+<section id="s-mis" hidden>
+  <h1>Misure reali</h1>
+  <p class="s">Servono per calcolare l’errore della foto. Il cavallo si misura scalzi, con un libro spinto bene contro l’inguine.</p>
+  <div class="g">
+    <label class="f">Altezza (cm) *<input type="number" inputmode="decimal" step="any" id="m-altezza"></label>
+    <label class="f">Cavallo (cm)<input type="number" inputmode="decimal" step="any" id="m-cavallo"></label>
+    <label class="f">Braccio (cm)<input type="number" inputmode="decimal" step="any" id="m-braccio"></label>
+    <label class="f">Tibia (cm)<input type="number" inputmode="decimal" step="any" id="m-tibia"></label>
+    <label class="f">Piede (cm)<input type="number" inputmode="decimal" step="any" id="m-piede"></label>
+    <label class="f">Distanza foto (m)<input type="number" inputmode="decimal" step="any" id="m-distanza" value="3"></label>
+  </div>
+  <label class="f">Origine delle misure<select id="m-origine"><option value="">Scegli…</option><option>misurate ora</option><option>scheda bike fitting</option><option>dichiarate</option></select></label>
+  <label class="f">Abbigliamento<select id="m-abiti"><option value="">Scegli…</option><option>aderente</option><option>largo</option></select></label>
+  <p class="err" id="misErr" role="alert"></p>
+  <button class="p" id="misOk">Avanti</button>
+</section>
+
+<section id="s-foto" hidden>
+  <h1>Foto <span id="code2"></span></h1>
+  <p class="s">Telefono verticale ad altezza anca, ad almeno 3 metri. Di fronte: piedi scalzi larghi circa 30 cm, braccia staccate dal corpo.</p>
+  <label class="f">Chi scatta<select id="chi"><option>altra persona</option><option>autoscatto</option></select></label>
+  <div id="slots"></div>
+  <button class="p" id="fotoOk" disabled>Vai al feedback</button>
+  <small id="fotoHint">Serve almeno la foto di fronte.</small>
+  <p class="err" id="fotoErr" role="alert"></p>
+</section>
+
+<section id="s-rev" hidden>
+  <h1 id="revT"></h1>
+  <canvas id="cv" role="img" aria-label="Foto con punti del corpo e sagoma"></canvas>
+  <p class="s" id="revS" aria-live="polite"></p>
+  <ul class="ck" id="revC"></ul>
+  <button class="p" id="keep">Tieni</button>
+  <button id="redo">Rifai</button>
+</section>
+
+<section id="s-fb" hidden>
+  <h1>Com’è andata?</h1>
+  <p class="s">Risponde chi è stato fotografato. La stima si vede dopo.</p>
+  <div id="fbq"></div>
+  <label class="f">Cosa ti ha bloccato?<textarea id="fb-note" rows="3"></textarea></label>
+  <p class="err" id="fbErr" role="alert"></p>
+  <button class="p" id="fbOk">Salva e vedi la stima</button>
+</section>
+
+<section id="s-res" hidden>
+  <h1>Esito <span id="code3"></span></h1>
+  <p class="tag warn">Sperimentale: non usare per scegliere la bici</p>
+  <div id="resB"></div>
+  <button class="p" id="zip">Esporta sessione (ZIP)</button>
+  <button id="resHome">Torna alle sessioni</button>
+</section>
+</main>
+
+<div id="cam" hidden>
+  <video id="v" playsinline muted autoplay></video><canvas id="o"></canvas>
+  <div id="msg"></div><div id="inf"></div>
+  <div class="bot"><button id="cx">Chiudi</button><button id="now">Scatta ora</button><button class="p" id="t10">Tra 10 s</button></div>
+</div>
+<input type="file" id="up" accept="image/*" hidden>
+
+<script type="module">
+/* ===== CONFIGURAZIONE: soglie e parametri del test ===== */
+const CFG={
+  VERDE:1, GIALLO:5,          // gradi di inclinazione: verde, giallo (vale), oltre non scatta
+  ANCA_OK:.02, ANCA_LIM:.05,  // distanza dell'anca dal centro, frazione dell'altezza immagine
+  DRITTO:3,                   // gradi massimi spalle-caviglie rispetto alla verticale
+  BORDO:.01,                  // margine minimo testa/piedi dal bordo
+  ERR_OK:1.5,                 // cm, soglia go/no-go
+  GAP_MIN:.12,                // altezza minima dello spazio tra le gambe, frazione del corpo
+  LATO:1600,                  // lato massimo dell'immagine analizzata (l'originale resta intero)
+  GIORNI:30,
+  MP:'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0',
+  MODEL:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/latest/pose_landmarker_heavy.task'
+};
+const TIPI={fronte:'Fronte',profilo:'Profilo',piede:'Piede su A4 (facoltativa)'};
+const $=i=>document.getElementById(i), n1=x=>x.toFixed(1).replace('.',',');
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
+let S=null, shot=null, tries={};
+
+/* ===== Archivio locale ===== */
+const db=await new Promise((r,j)=>{const q=indexedDB.open('tagliabici-foto',1);q.onupgradeneeded=()=>q.result.createObjectStore('s',{keyPath:'id'});q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)}).catch(()=>null);
+const tx=(m,f)=>new Promise((r,j)=>{if(!db)return j(new Error('archivio del browser non disponibile'));const t=db.transaction('s',m),q=f(t.objectStore('s'));t.oncomplete=()=>r(q.result);t.onerror=t.onabort=()=>j(t.error||new Error('spazio esaurito'))});
+const put=s=>tx('readwrite',o=>o.put(s)), all=()=>tx('readonly',o=>o.getAll()), del=id=>tx('readwrite',o=>o.delete(id));
+navigator.storage?.persist?.();
+const giorni=s=>Math.ceil(CFG.GIORNI-(Date.now()-s.creata)/864e5);
+async function pulisci(){for(const s of await all())if(giorni(s)<=0&&Object.values(s.foto).some(f=>f.blob)){for(const f of Object.values(s.foto))delete f.blob;await put(s)}}
+function nuovoCodice(){let d=localStorage.tbDev;if(!d){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(2));d=localStorage.tbDev=a[r[0]%32]+a[r[1]%32]}
+  const n=localStorage.tbN=(+localStorage.tbN||0)+1;return`P-${d}-${String(n).padStart(3,'0')}`}
+
+/* ===== Navigazione ===== */
+function go(id){for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!=='s-'+id;$('toHome').hidden=id==='home';scrollTo(0,0);if(id==='home')home()}
+async function home(){
+  const L=$('list');L.replaceChildren();$('homeErr').textContent='';
+  try{await pulisci();const a=(await all()).sort((x,y)=>y.creata-x.creata);
+    $('csv').hidden=!a.length;if(!a.length)L.append(el('p','Ancora nessuna sessione.','s'));
+    for(const s of a){
+      const c=el('div',null,'card'),r=el('div',null,'row sp');r.append(el('strong',s.id),el('small',new Date(s.creata).toLocaleDateString('it-IT')));c.append(r);
+      const e=errore(s);c.append(el('p',!s.feedback?'Da completare':e==null?'Errore cavallo: non calcolabile':'Errore cavallo: '+(e>0?'+':'')+n1(e)+' cm','tag '+(e==null?'warn':Math.abs(e)<=CFG.ERR_OK?'ok':'bad')));
+      const con=Object.values(s.foto).some(f=>f.blob);c.append(el('small',con?`Foto cancellate tra ${giorni(s)} giorni`:'Nessuna foto conservata'));
+      const b=el('div',null,'row');b.style.marginTop='10px';
+      const o=el('button',s.feedback?'Apri':'Continua','mini');o.onclick=()=>{S=s;s.feedback?esito():foto()};
+      const d=el('button','Elimina','mini del');let arm=0;d.onclick=async()=>{if(!arm){arm=1;d.textContent='Confermi? Elimina tutto';setTimeout(()=>{arm=0;d.textContent='Elimina'},4000);return}await del(s.id);home()};
+      b.append(o,d);c.append(b);L.append(c)}
+  }catch(e){$('homeErr').textContent='Impossibile leggere le sessioni: '+e.message+'. Non usare la navigazione in incognito.'}
+}
+$('toHome').onclick=$('resHome').onclick=()=>go('home');
+$('new').onclick=()=>{S={id:nuovoCodice(),creata:Date.now(),misure:{},foto:{},feedback:null};tries={};$('code').textContent=S.id;$('c1').checked=$('c2').checked=false;$('consOk').disabled=true;
+  for(const k of['altezza','cavallo','braccio','tibia','piede','origine','abiti'])$('m-'+k).value='';$('m-distanza').value=3;go('cons')};
+$('c1').onchange=$('c2').onchange=()=>$('consOk').disabled=!($('c1').checked&&$('c2').checked);
+$('consOk').onclick=()=>{S.consenso={maggiorenne:true,liberatoria:true,ora:new Date().toISOString()};go('mis')};
+$('misOk').onclick=async()=>{
+  const m={};for(const k of['altezza','cavallo','braccio','tibia','piede','distanza']){const x=parseFloat($('m-'+k).value);m[k]=isFinite(x)?x:null}
+  m.origine=$('m-origine').value;m.abiti=$('m-abiti').value;
+  let e='';if(!(m.altezza>=140&&m.altezza<=210))e='Inserisci un’altezza tra 140 e 210 cm.';
+  else if(m.cavallo!=null&&(m.cavallo<m.altezza*.4||m.cavallo>m.altezza*.52))e='Il cavallo sembra sbagliato per questa altezza: ricontrollalo.';
+  else if(!m.origine||!m.abiti)e='Scegli origine delle misure e abbigliamento.';
+  $('misErr').textContent=e;if(e)return;S.misure=m;
+  try{await put(S);foto()}catch(x){$('misErr').textContent='Salvataggio non riuscito: '+x.message}
+};
+
+/* ===== Elenco foto ===== */
+function foto(){
+  $('code2').textContent=S.id;const B=$('slots');B.replaceChildren();
+  for(const[k,t]of Object.entries(TIPI)){
+    const f=S.foto[k],c=el('div',null,'card');const r=el('div',null,'row sp');r.append(el('strong',t),el('span',f?'Fatta':'Da fare','tag '+(f?'ok':'warn')));c.append(r);
+    if(f)c.append(el('small',f.protocollo?`Inclinazione: ${f.zona}`:'Caricata, non a protocollo'));
+    const a=el('button',f?'Rifai la foto':'Apri la fotocamera');if(!f)a.className='p';a.onclick=()=>apri(k);
+    const u=el('button','Carica una foto già fatta');u.onclick=()=>{$('up').value='';$('up').onchange=()=>{const x=$('up').files[0];if(x)rivedi(k,x,{protocollo:false,zona:'non rilevata',avanti:null,laterale:null})};$('up').click()};
+    c.append(a,u);B.append(c)}
+  $('fotoOk').disabled=!S.foto.fronte;$('fotoHint').hidden=!!S.foto.fronte;$('fotoErr').textContent='';go('foto')}
+$('fotoOk').onclick=()=>go('fb');
+
+/* ===== Fotocamera e livella ===== */
+let mode='fronte',tilt=null,stream=null,phase='off',t0=0,last=0,steady=0;const v=$('v'),o=$('o'),x=o.getContext('2d');
+addEventListener('devicemotion',e=>{const g=e.accelerationIncludingGravity;if(!g||g.x==null||phase==='off')return;
+  const d=180/Math.PI,z=mode==='piede',q=Math.abs(z?g.z:g.y);
+  const a=Math.atan2(z?g.y:g.z,q)*d,b=Math.atan2(g.x,q)*d;tilt=tilt?{a:tilt.a+(a-tilt.a)*.08,b:tilt.b+(b-tilt.b)*.08}:{a,b}});
+const zona=()=>{if(!tilt)return'non rilevata';const m=Math.hypot(tilt.a,tilt.b);return m<=CFG.VERDE?'verde':m<=CFG.GIALLO?'giallo':'rosso'};
+async function apri(k){
+  mode=k;tilt=null;
+  try{if(window.DeviceMotionEvent?.requestPermission)await DeviceMotionEvent.requestPermission().catch(()=>{});
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}});
+    v.srcObject=stream;$('cam').hidden=false;await v.play();phase='idle';$('msg').textContent='';$('t10').textContent='Tra 10 s';last=performance.now();requestAnimationFrame(loop);
+  }catch(e){chiudi();$('fotoErr').textContent='Fotocamera non disponibile ('+(e.name||e)+'). Controlla il permesso in Chrome oppure carica una foto già fatta.'}
+}
+function chiudi(){phase='off';stream?.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;$('cam').hidden=true}
+$('cx').onclick=chiudi;
+$('now').onclick=()=>{if(phase!=='busy'){phase='wait';steady=0}};
+$('t10').onclick=()=>{if(phase==='idle'){phase='count';t0=performance.now();$('t10').textContent='Annulla'}else if(phase!=='busy'){phase='idle';$('msg').textContent='';$('t10').textContent='Tra 10 s'}};
+function guide(W,H){
+  const T=(t,X,Y,al='left',c='#fff')=>{x.font='700 14px system-ui';x.textAlign=al;x.lineWidth=3;x.strokeStyle='#000a';x.strokeText(t,X,Y);x.fillStyle=c;x.fillText(t,X,Y)};
+  x.lineWidth=2;x.setLineDash([10,8]);x.strokeStyle='#fffc';x.beginPath();
+  if(mode==='piede'){const h=Math.min(H*.62,W*.8*29.7/21),w=h*21/29.7,X=(W-w)/2,Y=(H-h)/2;x.rect(X,Y,w,h);x.stroke();x.setLineDash([]);T('foglio intero nel rettangolo',W/2,Y-10,'center');T('tallone contro questo bordo',W/2,Y+h+20,'center')}
+  else{const a=H*.12,b=H*.84;x.moveTo(0,a);x.lineTo(W,a);x.moveTo(0,b);x.lineTo(W,b);x.moveTo(W/2,a);x.lineTo(W/2,b);x.stroke();x.setLineDash([]);
+    T('testa sotto questa linea',12,a-8);T('piedi sopra questa linea',12,b-8);
+    x.fillStyle='#00e6ff2e';x.fillRect(0,H/2-H*.02,W,H*.04);x.strokeStyle='#00e6ff';x.lineWidth=3;x.beginPath();x.moveTo(0,H/2);x.lineTo(W,H/2);x.stroke();
+    T('ANCA (osso sporgente) su questa linea',12,H/2-H*.02-8,'left','#7ff3ff');T('anca sopra: alza il telefono · sotto: abbassalo',12,H/2+H*.02+18,'left','#7ff3ff')}
+  const R=52,cx=W-R-14,cy=H*.14+R,s=R/7;
+  for(const[r,c]of[[R,'#ff3c3c80'],[CFG.GIALLO*s,'#ffd20090'],[CFG.VERDE*s,'#3cff6ec0']]){x.fillStyle=c;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
+  if(tilt){const c=q=>Math.max(-R,Math.min(R,q*s));x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=2;x.beginPath();x.arc(cx-c(tilt.b),cy+c(tilt.a),6,0,7);x.fill();x.stroke();T(tilt.a.toFixed(1)+'° / '+tilt.b.toFixed(1)+'°',cx,cy+R+18,'center')}
+}
+function loop(t){
+  if(phase==='off')return;const dt=t-last;last=t;const p=devicePixelRatio||1,W=innerWidth,H=innerHeight;
+  if(o.width!==Math.round(W*p)||o.height!==Math.round(H*p)){o.width=Math.round(W*p);o.height=Math.round(H*p)}
+  x.setTransform(p,0,0,p,0,0);x.clearRect(0,0,W,H);guide(W,H);const z=zona();
+  $('inf').textContent={verde:'In bolla',giallo:'Inclinazione correggibile: la foto vale',rosso:'Troppo inclinato: raddrizza il telefono','non rilevata':'Inclinazione non rilevata'}[z];
+  if(phase==='count'){const l=10-(t-t0)/1000;if(l>0)$('msg').textContent=Math.ceil(l);else{phase='wait';steady=0}}
+  if(phase==='wait'){if(z!=='rosso'){steady+=dt;$('msg').textContent='Fermo…';if(steady>1000)scatta()}else{steady=0;$('msg').textContent='Livella'}}
+  requestAnimationFrame(loop)}
+async function scatta(){
+  phase='busy';$('msg').textContent='';const z=zona(),q=tilt&&{...tilt};let b=null;
+  try{if('ImageCapture'in window)b=await new ImageCapture(stream.getVideoTracks()[0]).takePhoto()}catch(_){}
+  if(!b){const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);b=await new Promise(r=>c.toBlob(r,'image/jpeg',.95))}
+  try{const a=new AudioContext(),s=a.createOscillator();s.frequency.value=1200;s.connect(a.destination);s.start();s.stop(a.currentTime+.15)}catch(_){}
+  chiudi();rivedi(mode,b,{protocollo:true,zona:z,avanti:q?+q.a.toFixed(2):null,laterale:q?+q.b.toFixed(2):null});
+}
+
+/* ===== Controllo e analisi (tutto nel browser) ===== */
+let lm=null;
+async function modello(){return lm??=(async()=>{const M=await import(CFG.MP+'/vision_bundle.mjs');const f=await M.FilesetResolver.forVisionTasks(CFG.MP+'/wasm');
+  return M.PoseLandmarker.createFromOptions(f,{baseOptions:{modelAssetPath:CFG.MODEL,delegate:'CPU'},runningMode:'IMAGE',numPoses:1,outputSegmentationMasks:true})})().catch(e=>{lm=null;throw e})}
+async function rivedi(k,blob,meta){
+  tries[k]=(tries[k]||S.foto[k]?.tentativi||0)+1;const my=shot={k,blob,meta};
+  $('revT').textContent='Controllo: '+TIPI[k].replace(' (facoltativa)','');$('revC').replaceChildren();$('revS').textContent='';$('keep').disabled=true;go('rev');
+  let bm;try{bm=await createImageBitmap(blob)}catch(e){$('revS').textContent='Questa immagine non si apre. Rifai la foto o usa un JPEG.';return}
+  const s=Math.min(1,CFG.LATO/Math.max(bm.width,bm.height)),c=$('cv');c.width=Math.max(4,Math.round(bm.width*s/4)*4);c.height=Math.round(bm.height*c.width/bm.width); // larghezza multipla di 4: altrimenti MediaPipe si blocca
+  
+  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bm,0,0,c.width,c.height);
+  Object.assign(meta,{larghezza:bm.width,altezza:bm.height,ora:new Date().toISOString(),tentativi:tries[k],chi:$('chi').value});bm.close();
+  if(k==='piede'){$('revS').textContent='Controlla tu: foglio intero e tallone contro il bordo.';$('keep').disabled=false;return}
+  $('revS').textContent='Analizzo la foto… la prima volta scarico il modello (circa 45 MB).';
+  try{const L=await modello();if(my!==shot)return;await new Promise(r=>setTimeout(r,60));
+    const r=L.detect(c);if(!r.landmarks.length){r.close?.();throw new Error('nessuna persona riconosciuta')}
+    const m=r.segmentationMasks[0],an=analizza(r.landmarks[0],m.getAsFloat32Array(),m.width,m.height,k);disegna(g,c.width,c.height,r.landmarks[0],an);
+    delete an.mask;meta.analisi=an;r.close?.();
+    $('revS').textContent='Punti del corpo e sagoma riconosciuti:';for(const q of an.controlli)$('revC').append(el('li',(q.ok?'✓ ':'✗ ')+q.t,q.ok?'ok':'bad'));
+  }catch(e){if(/abort/i.test(e.message))lm=null;if(my!==shot)return;meta.analisi={errore:String(e.message||e)};$('revS').textContent='Analisi non riuscita: '+(e.message||'errore')+'. Puoi tenere comunque la foto.'}
+  $('keep').disabled=false}
+function analizza(P,M,w,h,k){
+  const mask=new Uint8Array(w*h);for(let i=0;i<mask.length;i++)mask[i]=M[i]>.5;
+  const min=Math.max(2,w*.004);let top=-1,bot=-1;for(let y=0;y<h;y++){let c=0;for(let X=0,i=y*w;X<w;X++)c+=mask[i+X];if(c>=min){if(top<0)top=y;bot=y}}
+  const mid=(a,b,c)=>(P[a][c]+P[b][c])/2,tal=Math.max(P[29].y,P[30].y)*h,anca=mid(23,24,'y'),dev=(anca-.5);
+  const C=[];const dentro=top>h*CFG.BORDO&&bot<h*(1-CFG.BORDO);C.push({ok:dentro,t:dentro?'Testa e piedi interi':'Testa o piedi tagliati: allontana il telefono'});
+  const ad=Math.abs(dev);C.push({ok:ad<=CFG.ANCA_OK,t:ad<=CFG.ANCA_OK?'Fotocamera ad altezza anca':`${ad<=CFG.ANCA_LIM?'Quasi: ':''}anca ${dev<0?'sopra':'sotto'} il centro del ${n1(ad*100)}%, ${dev<0?'alza':'abbassa'} il telefono`});
+  let inc=null;if(k==='fronte'){inc=Math.atan2((mid(11,12,'x')-mid(27,28,'x'))*w,(mid(27,28,'y')-mid(11,12,'y'))*h)*180/Math.PI;const ok=Math.abs(inc)<=CFG.DRITTO;C.push({ok,t:ok?'Corpo dritto':`Corpo inclinato di ${n1(Math.abs(inc))}°`})}
+  const A={top,fondo:bot,talloni:+tal.toFixed(1),larghezza:w,altezza:h,anca_dal_centro:+dev.toFixed(4),inclinazione_corpo:inc==null?null:+inc.toFixed(2),mask,
+    punti:P.map(p=>[+p.x.toFixed(5),+p.y.toFixed(5),+(p.visibility??0).toFixed(3)])};
+  if(k==='fronte'){A.cavallo_y=cavallo(mask,w,h,P,bot-top);C.push({ok:A.cavallo_y!=null,t:A.cavallo_y!=null?'Spazio tra le gambe riconosciuto':'Spazio tra le gambe non riconosciuto: allarga i piedi, abiti aderenti'})}
+  A.controlli=C;return A}
+/* Cavallo: dalle ginocchia si sale finché tra le due gambe resta uno spazio vuoto. */
+function cavallo(m,w,h,P,H){
+  const kx=[P[25].x*w,P[26].x*w].sort((a,b)=>a-b),y0=Math.round(Math.min(P[25].y,P[26].y)*h),yl=Math.max(0,Math.round(Math.min(P[23].y,P[24].y)*h));
+  let g=null,best=0;const l0=Math.max(0,Math.round(kx[0])),r0=Math.min(w-1,Math.round(kx[1]));if(y0>=h||r0<=l0)return null;
+  for(let X=l0,s=-1;X<=r0+1;X++){const v0=X<=r0&&!m[y0*w+X];if(v0&&s<0)s=X;if(!v0&&s>=0){if(X-s>best){best=X-s;g=[s,X-1]}s=-1}}
+  if(!g||g[0]===l0&&!l0||best<2)return null;let y=y0;
+  while(y>yl){const i=(y-1)*w;let b=0,q=null;for(let X=Math.max(0,g[0]-3),s=-1,e=Math.min(w-1,g[1]+3);X<=e+1;X++){const f=X<=e&&!m[i+X];if(f&&s<0)s=X;if(!f&&s>=0){if(X-s>b){b=X-s;q=[s,X-1]}s=-1}}
+    if(!q||b<2)break;g=q;y--}
+  if(y<=yl)return null; // non si chiude sotto l'anca: sagoma sbagliata
+  let z=y0;while(z<h-1){let any=0;for(let X=l0;X<=r0;X++)if(!m[z*w+X]){any=1;break}if(!any)break;z++}
+  return z-y>=H*CFG.GAP_MIN?y:null}
+function disegna(g,W,H,P,A){
+  const id=g.getImageData(0,0,W,H),d=id.data;for(let y=0;y<H;y++){const my=Math.min(A.altezza-1,(y*A.altezza/H)|0)*A.larghezza;for(let X=0;X<W;X++)if(A.mask[my+Math.min(A.larghezza-1,(X*A.larghezza/W)|0)]){const i=(y*W+X)*4;d[i]*=.65;d[i+1]=d[i+1]*.65+63;d[i+2]=d[i+2]*.65+80}}g.putImageData(id,0,0);
+  const u=H/400;g.lineWidth=u*1.6;g.strokeStyle='#fff';g.beginPath();for(const[a,b]of[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32]]){g.moveTo(P[a].x*W,P[a].y*H);g.lineTo(P[b].x*W,P[b].y*H)}g.stroke();
+  g.fillStyle='#e8ff3a';for(let i=11;i<33;i++){g.beginPath();g.arc(P[i].x*W,P[i].y*H,u*2.2,0,7);g.fill()}
+  const l=(y,c)=>{g.strokeStyle=c;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()};l(H/2,'#00c8e6');if(A.cavallo_y!=null)l(A.cavallo_y*H/A.altezza,'#ff8c00')}
+$('redo').onclick=()=>{const k=shot.k,p=shot.meta.protocollo;shot=null;foto();if(p)apri(k)};
+$('keep').onclick=async()=>{const{k,blob,meta}=shot,old=S.foto[k];S.foto[k]={blob,...meta};try{await put(S);shot=null;foto()}catch(e){if(old)S.foto[k]=old;else delete S.foto[k];$('revS').textContent='Salvataggio non riuscito: '+e.message}};
+
+/* ===== Feedback, prima della stima ===== */
+const Q=[['posa','Quanto è stato facile mettersi in posa?',5],['istruzioni','Quanto erano chiare le istruzioni?',5],['da_solo','Saresti riuscito da solo?',2],['disagio','Ti sei sentito a disagio a farti fotografare?',2]];
+for(const[k,t,n]of Q){const f=el('fieldset');f.append(el('legend',t));const s=el('div',null,'seg');for(const a of n===5?[1,2,3,4,5]:['sì','no']){const l=el('label'),i=el('input');i.type='radio';i.name=k;i.value=a;l.append(i,el('span',a));s.append(l)}f.append(s);if(n===5)f.append(el('small','1 = per niente · 5 = molto'));$('fbq').append(f)}
+$('fbOk').onclick=async()=>{const r={};for(const[k,,n]of Q){const c=document.querySelector(`input[name=${k}]:checked`);if(!c){$('fbErr').textContent='Rispondi a tutte e quattro le domande.';return}r[k]=n===5?+c.value:c.value}
+  r.note=$('fb-note').value.trim();r.ora=new Date().toISOString();S.feedback=r;try{await put(S)}catch(e){S.feedback=null;$('fbErr').textContent='Salvataggio non riuscito: '+e.message;return}
+  $('fbErr').textContent='';$('fb-note').value='';document.querySelectorAll('#fbq input').forEach(i=>i.checked=false);esito()};
+
+/* ===== Stima: due basi, per capire quale regge ===== */
+function stime(s){const a=s.foto.fronte?.analisi;if(!a||a.cavallo_y==null)return null;const f=b=>s.misure.altezza*(b-a.cavallo_y)/(b-a.top);return{talloni:f(a.talloni),fondo:f(a.fondo)}}
+function errore(s){const t=stime(s);return t&&s.misure.cavallo!=null?t.talloni-s.misure.cavallo:null}
+function esito(){
+  $('code3').textContent=S.id;const B=$('resB');B.replaceChildren();const t=stime(S),r=S.misure.cavallo,f=S.foto.fronte,c=el('div',null,'card');
+  if(!t){c.append(el('strong','Cavallo: non misurabile'),el('p',f?.analisi?.errore?'Analisi non riuscita: '+f.analisi.errore:'Lo spazio tra le gambe non si distingue. La foto resta utile per capire perché.','s'))}
+  else{const e=errore(S);c.append(el('small','Errore sul cavallo'),el('div',e==null?'–':(e>0?'+':'')+n1(e)+' cm','big '+(e==null?'':Math.abs(e)<=CFG.ERR_OK?'ok':'bad')));
+    c.append(el('p',e==null?'Manca la misura reale del cavallo.':Math.abs(e)<=CFG.ERR_OK?'Entro la soglia di 1,5 cm.':'Oltre la soglia di 1,5 cm.','s'));
+    const T=el('table'),R=(h,...a)=>{const q=el('tr');a.forEach(z=>q.append(el(h,z)));T.append(q)};const d=z=>r==null?'–':(z-r>0?'+':'')+n1(z-r);
+    R('th','Metodo','cm','errore');R('td','Terra ai talloni',n1(t.talloni),d(t.talloni));R('td','Terra a fondo sagoma',n1(t.fondo),d(t.fondo));R('td','Misura reale',r==null?'–':n1(r),'');c.append(T)}
+  B.append(c);
+  const w=[];if(f&&!f.protocollo)w.push('foto caricata, non a protocollo');if(f?.protocollo&&f.zona!=='verde')w.push('inclinazione '+f.zona);if(S.misure.abiti==='largo')w.push('abiti larghi');if(S.misure.origine==='dichiarate')w.push('misure solo dichiarate');for(const q of f?.analisi?.controlli||[])if(!q.ok)w.push(q.t.toLowerCase());
+  if(w.length){B.append(el('h2','Cosa può aver pesato'));const u=el('ul',null,'ck');w.forEach(z=>u.append(el('li',z)));B.append(u)}
+  $('zip').disabled=!Object.values(S.foto).some(q=>q.blob);go('res')}
+
+/* ===== Esportazione ===== */
+function salva(b,n){const a=el('a');a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+const CT=new Uint32Array(256).map((_,i)=>{for(let k=0;k<8;k++)i=i&1?0xEDB88320^i>>>1:i>>>1;return i});
+const crc=b=>{let c=~0;for(let i=0;i<b.length;i++)c=CT[(c^b[i])&255]^c>>>8;return~c>>>0};
+function zip(F){const P=[],D=[];let off=0;for(const[n,b]of F){const N=new TextEncoder().encode(n),H=(sig,ex)=>{const h=new DataView(new ArrayBuffer(sig===0x02014b50?46:30));let p=0;const w2=z=>{h.setUint16(p,z,true);p+=2},w4=z=>{h.setUint32(p,z,true);p+=4};w4(sig);if(ex)w2(20);w2(20);w2(0x800);w2(0);w2(0);w2(33);w4(c);w4(b.length);w4(b.length);w2(N.length);w2(0);if(ex){w2(0);w2(0);w2(0);w4(0);w4(off)}return h.buffer};const c=crc(b);
+    D.push(H(0x02014b50,1),N);P.push(H(0x04034b50),N,b);off+=30+N.length+b.length}
+  const cd=D.reduce((a,z)=>a+z.byteLength,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,F.length,true);e.setUint16(10,F.length,true);e.setUint32(12,cd,true);e.setUint32(16,off,true);return new Blob([...P,...D,e.buffer],{type:'application/zip'})}
+$('zip').onclick=async()=>{const F=[],J=structuredClone(S);for(const[k,f]of Object.entries(S.foto)){delete J.foto[k].blob;if(f.blob){const n=`${S.id}_${k}.${f.blob.type.includes('png')?'png':'jpg'}`;J.foto[k].file=n;F.push([n,new Uint8Array(await f.blob.arrayBuffer())])}}
+  J.stima_cavallo=stime(S);F.push([S.id+'.json',new TextEncoder().encode(JSON.stringify(J,null,1))]);salva(zip(F),S.id+'.zip')};
+$('csv').onclick=async()=>{const H=['codice','data','altezza','cavallo','braccio','tibia','piede','distanza_m','origine','abiti','protocollo','zona','incl_avanti','incl_laterale','tentativi','chi','anca_dal_centro','stima_talloni','stima_fondo','errore','posa','istruzioni','da_solo','disagio','note'];
+  const q=z=>z==null?'':typeof z==='number'?String(+z.toFixed(4)).replace('.',','):'"'+String(z).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+  const R=(await all()).map(s=>{const m=s.misure,f=s.foto.fronte||{},t=stime(s),b=s.feedback||{};return[s.id,new Date(s.creata).toISOString().slice(0,10),m.altezza,m.cavallo,m.braccio,m.tibia,m.piede,m.distanza,m.origine,m.abiti,f.protocollo==null?null:f.protocollo?'sì':'no',f.zona,f.avanti,f.laterale,f.tentativi,f.chi,f.analisi?.anca_dal_centro,t?.talloni,t?.fondo,errore(s),b.posa,b.istruzioni,b.da_solo,b.disagio,b.note].map(q).join(';')});
+  salva(new Blob(['\ufeff'+[H.join(';'),...R].join('\r\n')],{type:'text/csv'}),'taglia-bici_numeri.csv')};
+go('home');
+</script>
+</body>
+</html>
